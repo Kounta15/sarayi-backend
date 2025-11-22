@@ -1,20 +1,26 @@
 <?php
 
-use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
+namespace App\Providers;
 
-return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',      // ← Cette ligne est cruciale
-        commands: __DIR__.'/../routes/console.php',
-        health: '/up',
-    )
-    ->withMiddleware(function (Middleware $middleware) {
+use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum; // ✅ bon import
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
         //
-    })
-    ->withExceptions(function (Exceptions $exceptions) {
-        //
-    })
-    ->create();
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+{
+    // rien à faire ici pour Sanctum
+}
+
+}

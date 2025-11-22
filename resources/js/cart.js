@@ -1,0 +1,3 @@
+// resources/js/cart.js
+console.log('cart.js loaded');
+// Ton code panier ici…

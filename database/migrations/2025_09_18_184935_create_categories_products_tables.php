@@ -4,22 +4,46 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
-  public function up(): void {
-    Schema::create('categories', function(Blueprint $t){
-      $t->id(); $t->string('name'); $t->boolean('is_active')->default(true); $t->timestamps();
-    });
-    Schema::create('products', function(Blueprint $t){
-      $t->id();
-      $t->foreignId('category_id')->constrained()->restrictOnDelete();
-      $t->string('name'); $t->text('description')->nullable();
-      $t->integer('prep_time_minutes')->default(10);
-      $t->decimal('price',10,2);
-      $t->boolean('is_active')->default(true);
-      $t->jsonb('options')->nullable(); // ex: tailles/sauces
-      $t->timestamps();
-    });
-  }
-  public function down(): void {
-    Schema::dropIfExists('products'); Schema::dropIfExists('categories');
-  }
+    public function up(): void
+    {
+        // CATEGORIES (UUID)
+        Schema::create('categories', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->string('libelle');
+            $t->text('description')->nullable();
+            $t->boolean('actif')->default(true);
+            $t->timestamps();
+        });
+
+        // PRODUCTS (UUID + FK UUID -> categories)
+        Schema::create('products', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->foreignUuid('category_id')->constrained('categories')->restrictOnDelete();
+
+            $t->string('libelle');
+            $t->decimal('prix', 10, 2);
+            $t->boolean('actif')->default(true);
+            $t->string('image_url')->nullable();
+
+            $t->timestamps();
+        });
+
+        // (facultatif) SI tu as un STOCK séparé et qu’il est dans ce même fichier :
+        // Schema::create('stocks', function (Blueprint $t) {
+        //     $t->uuid('id')->primary();
+        //     $t->foreignUuid('product_id')->constrained('products')->cascadeOnDelete();
+        //     $t->integer('quantite')->default(0);
+        //     $t->integer('seuil_alerte')->default(0);
+        //     $t->timestamp('maj_at')->nullable();
+        //     $t->timestamps();
+        // });
+    }
+
+    public function down(): void
+    {
+        // drop dans l'ordre inverse des FK
+        // Schema::dropIfExists('stocks');
+        Schema::dropIfExists('products');
+        Schema::dropIfExists('categories');
+    }
 };
